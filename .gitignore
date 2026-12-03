@@ -1,0 +1,6 @@
+*.log
+*.user
+*.suo
+.vs/
+bin/
+obj/
