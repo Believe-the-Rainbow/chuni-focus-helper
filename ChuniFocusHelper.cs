@@ -318,7 +318,41 @@ static class Program
         catch (Exception e) { Log("device mute error: " + e.Message); return false; }
     }
 
-    // 解除默认设备上所有音频会话的静音，返回处理数量
+    // 只解除"目标进程"的音频会话静音（启动时清理残留用）。
+    // 绝不碰其它程序：用户自己静音过的软件保持静音。
+    static int UnmuteTargetSessions(string targetName)
+    {
+        int n = 0;
+        uint pid = Native.FindPid(targetName);
+        if (pid == 0) return 0;
+        try
+        {
+            var mgr = (IAudioSessionManager2)Manager();
+            IAudioSessionEnumerator sessions;
+            mgr.GetSessionEnumerator(out sessions);
+            int count;
+            sessions.GetCount(out count);
+            for (int i = 0; i < count; i++)
+            {
+                IAudioSessionControl ctl;
+                sessions.GetSession(i, out ctl);
+                var c2 = ctl as IAudioSessionControl2;
+                if (c2 == null) continue;
+                uint sp;
+                c2.GetProcessId(out sp);
+                if (sp != pid) continue;
+                var vol = ctl as ISimpleAudioVolume;
+                if (vol == null) continue;
+                Guid ctx = Guid.Empty;
+                vol.SetMute(false, ref ctx);
+                n++;
+            }
+        }
+        catch (Exception e) { Log("unmute error: " + e.Message); }
+        return n;
+    }
+
+    // 解除默认设备上所有音频会话的静音（仅 --reset 显式调用）
     static int UnmuteAll()
     {
         int n = 0;
@@ -409,7 +443,7 @@ static class Program
         if (tickCount % 20 == 0)
         {
             Log("hb: targetPid=" + pid + " fgPid=" + fgPid + " byClass=" + byClass + " byPid=" + byPid
-                + " focused=" + focused + " overlay=" + overlayShown + " cls='" + cls + "'");
+                + " focused=" + focused + " overlay=" + overlayShown + " cls='" + cls + "' title='" + title + "'");
         }
 
         if (focused && !overlayShown)
@@ -464,8 +498,8 @@ static class Program
         }
 
         Native.SetProcessDPIAware();   // 关闭 DPI 虚拟化，保证覆盖窗口能盖满 1920x1080
-        int cleared = UnmuteAll();     // 启动时先清掉上次可能残留的静音
-        if (cleared > 0) Log("startup: cleared mute on " + cleared + " session(s)");
+        int cleared = UnmuteTargetSessions(target);   // 只清理目标进程自己的残留静音，不碰其它程序
+        if (cleared > 0) Log("startup: cleared mute on " + cleared + " target session(s)");
         Log("start: watching '" + target + "' test=" + testMode + " muteDevice=" + muteDevice);
         AppDomain.CurrentDomain.ProcessExit += delegate { Cleanup(); };
 

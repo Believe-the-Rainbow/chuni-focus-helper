@@ -31,28 +31,34 @@ no link to any of the above, and no configuration belonging to any third party. 
 contains exactly two things written by the author: a single C# source file and the executable
 compiled from it, plus a build script and this documentation.
 
-**4. What the program actually does (and does not do).**
-It is a desktop utility. It reads the class name of the current foreground window, shows or
-hides a small always-on-top window of its own, sets the cursor of its own window, and calls the
-public Windows Core Audio API to mute or unmute an audio session that belongs to another process
-on the same machine. It does not decrypt, unpack, hook, inject into, patch, modify, emulate, or
-reverse-engineer any game or service; it does not touch network traffic; it does not read or
-write any file of any other application.
+**4. What the program actually does — described precisely.**
+It is a desktop utility. It (a) reads the **window class name and the window title** of the
+current foreground window, (b) shows or hides a small always-on-top window of its own, sized to
+that window's rectangle, (c) sets the cursor of **its own** window, and (d) calls the public
+Windows Core Audio interface to mute or unmute **an audio session belonging to another process on
+the same machine** — the one application named on the command line, default target only.
+It does not decrypt, unpack, hook, inject into, patch, modify, emulate, or reverse-engineer any
+game or service; it does not touch network traffic; it does not read or write any file belonging
+to another application; it does not replace or modify system-wide cursors.
 
-**5. Not a circumvention tool and not for unauthorised use.**
-Nothing here is intended to bypass any protection, licence check, authentication, copy control
-or access restriction, and it must not be used for that. It does not grant access to anything.
-If you do not already have the legal right to run the software you are using it alongside, this
-utility is not for you and you must not use it.
+**5. Not a circumvention tool, and no statement here is a permission.**
+Nothing here is intended to bypass any protection, licence check, authentication, copy control or
+access restriction, and it must not be used for that. It does not grant access to anything.
+**No statement in this repository should be read as confirmation that using this utility is
+permitted by any game's terms of service, by any operator's policies, or by any anti-cheat or
+fair-play rule**; that is a question the user must answer for themselves before using it.
 
-**6. Personal use, no support, no warranty.**
+**6. Personal use, no support, no warranty — subject to non-excludable law.**
 This is a personal scratch build, shared for archival reasons. It is not a product, not a
 service, not a recommendation, and not a reference implementation. There is no support, no
-roadmap, no guarantee of correctness, and no promise that it works on your machine, your
-Windows build, your display configuration, or your audio device. It is provided "AS IS",
-without warranty of any kind, express or implied. To the maximum extent permitted by law the
-author is not liable for any damage, data loss, hearing damage, hardware fault, account action,
-or other consequence arising from its use or misuse.
+roadmap, no guarantee of correctness, and no promise that it works on your machine, your Windows
+version, your display configuration, or your audio device. It is provided "AS IS", without
+warranty of any kind, express or implied. **Nothing in this disclaimer excludes or limits any
+liability that cannot lawfully be excluded or limited under applicable law** (for example
+liability for wilful misconduct or for death or personal injury caused by negligence, where such
+exclusion is not permitted); subject to that, the author is not liable for any damage, data loss,
+hearing damage, hardware fault, account action, or other consequence arising from the use or
+misuse of this software.
 
 **7. The author knows this is not the best possible approach.**
 The author is fully aware that this script is limited, inelegant, and that other approaches —
@@ -63,22 +69,43 @@ an endorsement or criticism of any other project.
 
 **8. Known defects and unfinished parts — stated openly.**
 This is knowingly incomplete. See [Known limitations](#known-limitations--unfinished-parts).
-It may hang, mis-detect the foreground window, fail to hide the cursor, fail to mute, leave audio
-muted if the process is killed by another program, conflict with overlay or capture software,
-or behave differently after a Windows update. It has not been code-signed, fuzz-tested,
-reviewed by anyone else, or tested on more than a couple of machines.
+It may hang, mis-detect the foreground window, fail to hide the cursor, fail to mute, or behave
+differently after a Windows update. It has not been code-signed, fuzz-tested, reviewed by anyone
+else, or tested on more than a couple of machines.
 
-**9. Privacy.**
-The program keeps a plain-text log next to the executable. That log contains timestamps, process
-IDs, window class names and window titles of whatever window happened to be in the foreground.
-Window titles can contain personal information (document names, web page titles). Do not share
-the log without checking it first.
+**9. Privacy — what is logged, and what is not.**
+The program writes a plain-text log next to the executable. The log contains: timestamps, process
+IDs, the foreground window's class name, the foreground window's **title**, and state-change
+messages. Window titles can contain personal information (document names, page titles, chat
+names); check the file before sharing it. **The program contains no networking code and does not
+transmit, upload or report any of this information anywhere.** It also does not read the contents
+of any file other than the audio session list provided by Windows.
 
-**10. Takedown.**
-If any rights holder believes this repository infringes their rights, open an issue and it will
-be removed promptly and without argument.
+**10. Audio side effects — stated explicitly.**
+- Muting applies **only to the audio session of the target application**; other applications keep
+  their own mute state and volume.
+- On startup the program clears any leftover mute **belonging to the target application only**.
+  It deliberately does not touch the mute state of anything else.
+- `--mute-device` is the exception the user can opt into: it mutes the **whole default output
+  device**, which also silences everything else playing on that device — do not use it during a
+  call, a recording, or a stream.
+- `--reset` unmutes **every** audio session on the default device. It is an explicit recovery
+  command, never run automatically.
+- If the helper is killed by another program while the game is muted, the game may stay muted
+  until it is restarted, the helper is restarted, or `--reset` is used.
 
-**11. Scope of the licence.**
+**11. Modified, redistributed or third-party builds are not the author's.**
+The author makes no representation or warranty of any kind regarding versions of this software
+that have been modified, recompiled, bundled, or redistributed by anyone else, and is not
+responsible for their behaviour or for any consequences of using them.
+
+**12. Takedown / contact.**
+If any rights holder has a concern about this repository, they may contact the author through
+GitHub or by any other reasonable means. The author will review the concern and act promptly,
+including removing the repository if that is appropriate. This is a statement of intent, not a
+waiver of any party's rights or of the author's right to verify a claim before acting.
+
+**13. Scope of the licence.**
 The MIT licence in this repository applies only to the author's own source code and to nothing
 else. It grants no rights whatsoever to any third-party software, content, trademark or service.
 
@@ -86,34 +113,51 @@ else. It grants no rights whatsoever to any third-party software, content, trade
 
 ## 免责声明（中文）
 
-1. **无任何关联。** 本项目与世嘉（SEGA）、华立科技，
-   以及任何游戏、音乐、角色或服务的开发商、发行商、代理方均**没有任何关系**，未获其授权、
-   认可、赞助或支持。作者只是普通个人爱好者。
+1. **无任何关联。** 本项目与世嘉（SEGA）、华立科技，以及任何游戏、音乐、角色或服务的开发商、
+   发行商、代理方均**没有任何关系**，未获其授权、认可、赞助或支持。作者只是普通个人爱好者。
 2. **版权归各自权利人所有。** CHUNITHM、SEGA 及相关的一切名称、标识、角色、美术、音乐、
    谱面、语音等内容，版权均属于各自权利人。本项目仅在必要范围内以文字形式提及这些名称，
    用于说明工具用途，**不主张任何权利**。
 3. **仓库内不含任何上述内容。** 没有游戏程序、数据、美术、音乐、谱面、补丁、密钥、
    任何形式的转储文件，也不包含指向它们的链接。仓库里只有作者本人写的**一个 C# 源文件**
    及其编译产物，外加构建脚本和说明文档。
-4. **程序实际行为。** 它只做四件事：读取当前前台窗口的类名、显示/隐藏自己的一个小窗口、
-   设置自己窗口的光标、通过 Windows 公开的 Core Audio 接口把**本机上另一个进程的音频会话**
-   静音或取消静音。它**不**解密、不注入、不钩取、不修改、不模拟、不逆向任何游戏或服务，
-   不接触网络流量，也不读写其他程序的任何文件。
-5. **不是破解工具。** 本项目不用于、也不得用于绕过任何保护、授权校验、验证、
-   复制控制或访问限制；它本身不提供任何访问能力。如果你并不具备合法运行配套软件的
-   权利，请不要使用本工具。
-6. **自用、无支持、无担保。** 这是个人随手写的小工具，仅为存档目的公开，**不是产品、
-   不是服务、不是推荐、也不是参考实现**，没有任何技术支持与更新承诺。程序按
-   "现状（AS IS）"提供，不附带任何明示或默示担保。在法律允许的最大范围内，作者不对使用
-   或误用造成的任何损失、数据损坏、听力损伤、硬件故障、账号处罚或其他后果负责。
+4. **程序的实际行为（准确描述）。** 它只做四件事：读取当前前台窗口的**类名与标题**；
+   显示/隐藏一个属于自己的、覆盖游戏窗口的小窗口；设置**自己窗口**的光标；
+   通过 Windows 公开的 Core Audio 接口把**本机上指定进程的音频会话**静音或取消静音。
+   它**不**解密、不注入、不钩取、不修改、不模拟、不逆向任何游戏或服务，不接触网络流量，
+   不读写其他程序的任何文件，也**不会**修改系统级光标。
+5. **不是破解工具，且本仓库的任何文字都不构成许可。** 本项目不用于、也不得用于绕过任何
+   保护、授权校验、验证、复制控制或访问限制，本身不提供任何访问能力。
+   **本仓库中的任何声明均不代表本工具已获得任何游戏的服务条款、运营政策或反作弊/公平
+   竞技规则所允许的使用资格**，这一点必须由使用者自行判断。
+6. **自用、无支持、无担保（法律禁止排除的责任除外）。** 这是个人随手写的小工具，仅为存档
+   目的公开，**不是产品、不是服务、不是推荐、也不是参考实现**，没有技术支持与更新承诺。
+   程序按"现状（AS IS）"提供，不附带任何明示或默示担保。
+   **本免责声明不排除或限制适用法律明确规定不得排除或限制的任何责任**（例如故意或重大
+   过失、以及法律规定不得免除的人身损害责任等）；在此前提下，作者不对使用或误用造成的
+   任何损失、数据损坏、听力损伤、硬件故障、账号处罚或其他后果负责。
 7. **作者清楚它的水平有限。** 作者完全明白这个脚本很粗糙、很受限，也明白（包括作者从未
    使用、评估甚至并不了解的）其他方案可能更好、更安全、更完整。它只是一个自用的小工具，
    既不构成对自身工程水平的自夸，也不构成对其他任何方案的评价。
 8. **已知缺陷与未完成之处**：见下方章节，公开列明。
-9. **隐私。** 程序会在同目录写一个纯文本日志，内容包含时间、进程 ID、前台窗口的类名和标题；
-   窗口标题可能包含个人信息，分享日志前请自行检查。
-10. **下架。** 若任何权利人认为本仓库侵犯其权益，提出 issue 即会立即删除，不再争辩。
-11. **授权范围。** 仓库中的 MIT 许可**仅适用于作者本人编写的源码**，不授予任何第三方软件、
+9. **隐私：记什么、不记什么。** 程序会在同目录写一个纯文本日志，内容包含：时间戳、进程 ID、
+   前台窗口的**类名与标题**、状态变化记录。窗口标题可能包含个人信息（文档名、网页标题、
+   聊天对象等），分享前请自行检查。**程序不含任何联网代码，不会把上述信息发送、上传或
+   上报到任何地方**；除 Windows 提供的音频会话列表外，它也不读取任何其他程序的文件内容。
+10. **音频相关的副作用（明确说明）。**
+    - 静音**只作用于目标程序的音频会话**，其他程序的静音状态与音量不受影响。
+    - 启动时只清理**目标程序自己**可能残留的静音，刻意不碰其它程序的静音状态。
+    - `--mute-device` 是用户主动选择的例外：它会静音**整个默认输出设备**，同时也会让该设备上
+      其它声音静音——通话、录音、直播时请不要使用。
+    - `--reset` 会解除默认设备上**所有**音频会话的静音，它是显式的救急命令，绝不会自动执行。
+    - 若助手在游戏被静音期间被其它程序强制结束，游戏可能保持静音，直到重启游戏、重启助手
+      或执行 `--reset`。
+11. **第三方修改 / 二次分发与本作者无关。** 对任何经他人修改、重新编译、打包或再分发的版本，
+    作者不作任何陈述或保证，也不对其行为及后果负责。
+12. **下架与联系。** 若任何权利人对本仓库存在异议，可通过 GitHub 或其他合理方式联系作者；
+    作者将审查相关意见并及时处理，包括在适当情况下删除仓库。本条为意向声明，不构成任何
+    一方权利的放弃，也不代表作者放弃在核实前先行确认的权利。
+13. **授权范围。** 仓库中的 MIT 许可**仅适用于作者本人编写的源码**，不授予任何第三方软件、
     内容、商标或服务的任何权利。
 
 ---
@@ -131,7 +175,8 @@ else. It grants no rights whatsoever to any third-party software, content, trade
 - **Watchdog**: if the target disappears, the overlay is removed and the helper exits.
 - **Panic hotkey**: `Ctrl + Alt + Q` removes the overlay and quits, in any state.
 - **6-hour self-destruct**, so an orphaned invisible overlay cannot live forever.
-- Every normal exit path **unmutes audio first**; every start **clears any leftover mute**.
+- Every normal exit path **unmutes the target's audio first**; every start **clears leftover mute
+  on the target application only** (never on other applications).
 - The overlay uses `WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW`: it never takes focus and never appears
   in the taskbar or Alt-Tab.
 - It does **not** replace or modify system cursors (an early experiment did; that approach was
@@ -152,8 +197,7 @@ else. It grants no rights whatsoever to any third-party software, content, trade
    `D:\Tools\ChuniFocusHelper\ChuniFocusHelper.exe`. Do not run it from inside a ZIP archive.
 2. **Start it before (or at the same time as) the game.** Double-click it; it has no window,
    no tray icon and no console — nothing appears to happen. That is normal.
-   It is also fine to start it after the game; it will pick the game up on its next poll
-   (within ~120 ms).
+   It is also fine to start it after the game; it will pick the game up on its next poll.
 3. **Play.** Once the game window has focus the cursor disappears; the game keeps its sound.
 4. **Alt-Tab away.** The cursor comes back immediately and only the game's audio is muted.
    Switch back and both revert.
@@ -169,7 +213,7 @@ If you want it to start automatically with Windows, put a shortcut to the exe in
 ChuniFocusHelper.exe                 :: watch the default target process
 ChuniFocusHelper.exe someOtherApp    :: watch another process (debugging)
 ChuniFocusHelper.exe --test          :: show the overlay for 6 seconds, then exit
-ChuniFocusHelper.exe --reset         :: unmute every audio session on the default device
+ChuniFocusHelper.exe --reset         :: unmute EVERY audio session on the default device
 ChuniFocusHelper.exe --mute-device   :: fall back to muting the whole output device
 ```
 
@@ -179,10 +223,10 @@ It writes `ChuniFocusHelper.log` next to the executable. A healthy session looks
 
 ```
 start: watching 'chusanApp' test=False muteDevice=False
-startup: cleared mute on 4 session(s)
+startup: cleared mute on 1 target session(s)
 overlay handle ok (hwnd=...)
 entering main loop
-hb: targetPid=0 fgPid=18272 byClass=True byPid=False focused=True overlay=False cls='...'
+hb: targetPid=0 fgPid=18272 byClass=True byPid=False focused=True overlay=False cls='...' title='...'
 focused -> overlay shown 1920x1080
 unfocused -> overlay hidden, mute=True
 ```
@@ -195,7 +239,7 @@ unfocused -> overlay hidden, mute=True
 | Symptom | What to do |
 |---|---|
 | Cursor stays hidden after the game closed | Press `Ctrl+Alt+Q`. The overlay lives in that process, so killing it always restores the cursor. |
-| Audio stays muted | Run `ChuniFocusHelper.exe --reset` (restarts also clear leftover mute). |
+| Audio stays muted | Run `ChuniFocusHelper.exe --reset` (restarting the helper also clears the target's leftover mute). |
 | Nothing happens at all | Check the log exists and has `hb:` lines; if `focused` stays `False`, the game's window class no longer matches (see limitations). |
 | Two instances running | Only one is needed; kill both and start one again. |
 
@@ -203,14 +247,14 @@ unfocused -> overlay hidden, mute=True
 
 1. 把 `ChuniFocusHelper.exe` 放到一个固定的目录（别在压缩包里直接运行）。
 2. **先启动它，再启动游戏**：双击即可，它没有窗口、没有托盘图标、也不弹控制台，
-   看起来"什么都没发生"是正常的。游戏已经开着也没关系，它 0.1 秒内就会接管。
+   看起来"什么都没发生"是正常的。游戏已经开着也没关系，它下一次轮询就会接管。
 3. 游戏窗口获得焦点 → 光标消失、声音正常；切到别的窗口 → 光标恢复、只有游戏静音；
    切回来 → 自动复原。
 4. 停止：按 `Ctrl + Alt + Q`，或在任务管理器结束 `ChuniFocusHelper.exe`，或直接关掉游戏
    （它会自己退出并解除静音）。
 5. 想开机自启：`Win+R` 输入 `shell:startup`，把 exe 的快捷方式放进去。
 6. 出问题先看同目录的 `ChuniFocusHelper.log`；卡住时按 `Ctrl+Alt+Q`，声音还闷着就运行
-   `ChuniFocusHelper.exe --reset`。
+   `ChuniFocusHelper.exe --reset`（注意：它会解除**所有**程序的静音）。
 
 ## Build
 
@@ -229,7 +273,7 @@ No Visual Studio is required; the source deliberately sticks to C# 5 so plain `c
 Windows' managed process APIs proved unreliable on the machine this was written for (process
 name lookups returning empty, process enumeration being filtered), so detection uses:
 
-1. `GetForegroundWindow()` plus the window class name, and
+1. `GetForegroundWindow()` plus the window class name and title, and
 2. a `CreateToolhelp32Snapshot` scan as a fallback.
 
 ## Known limitations / unfinished parts
@@ -245,8 +289,8 @@ This list is deliberately exhaustive; assume anything not listed is also unteste
   exclusive-mode stream, no session exists and muting silently does nothing unless
   `--mute-device` is used, which mutes *everything* on that output device.
 - **Mute state can be left behind** if the helper is killed by another tool (Task Manager,
-  a launcher, an update). Mitigations: unmute-on-exit, unmute-on-start, and `--reset`. They are
-  mitigations, not guarantees.
+  a launcher, an update). Mitigations: unmute-on-exit, target-only unmute-on-start, `--reset`.
+  They are mitigations, not guarantees.
 - **Global hotkey.** `Ctrl+Alt+Q` is registered system-wide and will be unavailable to other
   applications while the helper runs.
 - **Not code-signed.** Windows SmartScreen will warn about the executable.
